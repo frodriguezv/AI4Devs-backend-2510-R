@@ -79,7 +79,7 @@ cd frontend
 npm start
 ```
 
-The backend server will be running at http://localhost:3010 and the frontend will be available at http://localhost:3000.
+The backend server will be running at http://10.211.55.5:3010 and the frontend will be available at http://10.211.55.5:3000.
 
 ## Docker and PostgreSQL
 
@@ -96,7 +96,7 @@ This will start a PostgreSQL database in a Docker container. The -d flag runs th
 
 To access the PostgreSQL database, you can use any PostgreSQL client with the following connection details:
 
-- Host: localhost
+- Host: 10.211.55.5
 - Port: 5432
 - User: postgres
 - Password: password
@@ -126,7 +126,7 @@ ts-node seed.ts
 Once you have completed all the steps, you should be able to save new candidates, both via web and via API, view them in the database, and retrieve them using GET by ID.
 
 ```
-POST http://localhost:3010/candidates
+POST http://10.211.55.5:3010/candidates
 {
     "firstName": "Albert",
     "lastName": "Saelices",
@@ -156,6 +156,113 @@ POST http://localhost:3010/candidates
     }
 }
 ```
+
+## API Endpoints
+
+### Candidates
+
+#### POST /candidates
+Create a new candidate with education, work experience, and CV.
+
+**Request Body**: See example above
+
+**Response**: `201 Created` with candidate data
+
+#### GET /candidates/:id
+Get a candidate by ID.
+
+**Response**: `200 OK` with candidate data
+
+### Positions
+
+#### GET /positions/:id/candidates
+Get all candidates for a specific position with pagination.
+
+**Query Parameters**:
+- `page` (optional): Page number (default: 1)
+- `limit` (optional): Items per page (default: 10, max: 100)
+
+**Response**: `200 OK`
+```json
+{
+  "positionId": 1,
+  "positionTitle": "Software Engineer",
+  "pagination": {
+    "currentPage": 1,
+    "totalPages": 3,
+    "totalCandidates": 25,
+    "limit": 10
+  },
+  "candidates": [
+    {
+      "applicationId": 456,
+      "candidateId": 101,
+      "fullName": "John Doe",
+      "currentInterviewStep": {
+        "id": 2,
+        "name": "Technical Interview",
+        "orderIndex": 2
+      },
+      "averageScore": 8.5,
+      "interviewCount": 2
+    }
+  ]
+}
+```
+
+#### PUT /candidates/:id/stage
+Update a candidate's interview stage with sequential validation.
+
+**URL Parameters**:
+- `id`: Application ID (not candidate ID)
+
+**Request Body**:
+```json
+{
+  "interviewStepId": 3
+}
+```
+
+**Validations**:
+- Application must exist
+- Interview step must exist
+- New step must belong to the same interview flow
+- Can only move to adjacent steps (±1) or stay in the same step
+- Cannot skip steps
+
+**Success Response**: `200 OK`
+```json
+{
+  "success": true,
+  "applicationId": 456,
+  "candidateFullName": "John Doe",
+  "previousStep": {
+    "id": 2,
+    "name": "Technical Interview",
+    "orderIndex": 2
+  },
+  "newStep": {
+    "id": 3,
+    "name": "HR Interview",
+    "orderIndex": 3
+  },
+  "updatedAt": "2026-01-19T10:30:00Z"
+}
+```
+
+**Error Responses**:
+- `400 Bad Request`: Invalid parameters, step skip attempt, or invalid flow
+- `404 Not Found`: Application or interview step not found
+- `500 Internal Server Error`: Unexpected error
+
+### File Upload
+
+#### POST /upload
+Upload a file (e.g., CV/resume).
+
+**Request**: Multipart form data with file
+
+**Response**: `200 OK` with file path
 
 --------------------------------------------
 
@@ -239,7 +346,7 @@ cd frontend
 npm start
 ```
 
-El servidor backend estará corriendo en http://localhost:3010 y el frontend estará disponible en http://localhost:3000.
+El servidor backend estará corriendo en http://10.211.55.5:3010 y el frontend estará disponible en http://10.211.55.5:3000.
 
 ## Docker y PostgreSQL
 
@@ -254,7 +361,7 @@ docker-compose up -d
 Esto iniciará una base de datos PostgreSQL en un contenedor Docker. La bandera -d corre el contenedor en modo separado, lo que significa que se ejecuta en segundo plano.
 
 Para acceder a la base de datos PostgreSQL, puedes usar cualquier cliente PostgreSQL con los siguientes detalles de conexión:
- - Host: localhost
+ - Host: 10.211.55.5
  - Port: 5432
  - User: postgres
  - Password: password
@@ -283,7 +390,7 @@ ts-node seed.ts
 Una vez has dado todos los pasos, deberías poder guardar nuevos candidatos, tanto via web, como via API, verlos en la base de datos y obtenerlos mediante GET por id.
 
 ```
-POST http://localhost:3010/candidates
+POST http://10.211.55.5:3010/candidates
 {
     "firstName": "Albert",
     "lastName": "Saelices",
@@ -313,4 +420,111 @@ POST http://localhost:3010/candidates
     }
 }
 ```
+
+## Endpoints de la API
+
+### Candidatos
+
+#### POST /candidates
+Crear un nuevo candidato con educación, experiencia laboral y CV.
+
+**Cuerpo de la Petición**: Ver ejemplo anterior
+
+**Respuesta**: `201 Created` con datos del candidato
+
+#### GET /candidates/:id
+Obtener un candidato por ID.
+
+**Respuesta**: `200 OK` con datos del candidato
+
+### Posiciones
+
+#### GET /positions/:id/candidates
+Obtener todos los candidatos para una posición específica con paginación.
+
+**Parámetros de Consulta**:
+- `page` (opcional): Número de página (por defecto: 1)
+- `limit` (opcional): Elementos por página (por defecto: 10, máx: 100)
+
+**Respuesta**: `200 OK`
+```json
+{
+  "positionId": 1,
+  "positionTitle": "Software Engineer",
+  "pagination": {
+    "currentPage": 1,
+    "totalPages": 3,
+    "totalCandidates": 25,
+    "limit": 10
+  },
+  "candidates": [
+    {
+      "applicationId": 456,
+      "candidateId": 101,
+      "fullName": "John Doe",
+      "currentInterviewStep": {
+        "id": 2,
+        "name": "Technical Interview",
+        "orderIndex": 2
+      },
+      "averageScore": 8.5,
+      "interviewCount": 2
+    }
+  ]
+}
+```
+
+#### PUT /candidates/:id/stage
+Actualizar la etapa de entrevista de un candidato con validación secuencial.
+
+**Parámetros de URL**:
+- `id`: ID de la aplicación (no ID del candidato)
+
+**Cuerpo de la Petición**:
+```json
+{
+  "interviewStepId": 3
+}
+```
+
+**Validaciones**:
+- La aplicación debe existir
+- La etapa de entrevista debe existir
+- La nueva etapa debe pertenecer al mismo flujo de entrevistas
+- Solo se puede mover a etapas adyacentes (±1) o permanecer en la misma etapa
+- No se pueden saltar etapas
+
+**Respuesta Exitosa**: `200 OK`
+```json
+{
+  "success": true,
+  "applicationId": 456,
+  "candidateFullName": "John Doe",
+  "previousStep": {
+    "id": 2,
+    "name": "Technical Interview",
+    "orderIndex": 2
+  },
+  "newStep": {
+    "id": 3,
+    "name": "HR Interview",
+    "orderIndex": 3
+  },
+  "updatedAt": "2026-01-19T10:30:00Z"
+}
+```
+
+**Respuestas de Error**:
+- `400 Bad Request`: Parámetros inválidos, intento de saltar etapas, o flujo inválido
+- `404 Not Found`: Aplicación o etapa de entrevista no encontrada
+- `500 Internal Server Error`: Error inesperado
+
+### Subida de Archivos
+
+#### POST /upload
+Subir un archivo (ej: CV/currículum).
+
+**Petición**: Datos de formulario multipart con archivo
+
+**Respuesta**: `200 OK` con ruta del archivo
 

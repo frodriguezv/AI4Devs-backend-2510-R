@@ -11,7 +11,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = "postgresql://LTIdbUser:D1ymf8wyQEGthFR1E9xhCq@localhost:5432/LTIdb"
+  url      = "postgresql://LTIdbUser:D1ymf8wyQEGthFR1E9xhCq@10.211.55.5:5432/LTIdb"
 }
 
 model Candidate {
